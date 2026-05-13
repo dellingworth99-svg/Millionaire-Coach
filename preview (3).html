@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Who Wants to Be a Coach?</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#05071f;
+    --bg2:#11124a;
+    --panel:#11183a;
+    --panel2:#17204b;
+    --question:#060a2b;
+    --border:#4054a8;
+    --border-soft:rgba(255,255,255,.16);
+    --text:#f6f7ff;
+    --muted:#aeb8e8;
+    --dim:#7781b8;
+    --gold:#f7c948;
+    --gold2:#f59e0b;
+    --orange:#ff8a00;
+    --blue:#38bdf8;
+    --green:#22c55e;
+    --red:#ef4444;
+    --purple:#6d5dfc;
+    --shadow:0 24px 80px rgba(0,0,0,.42);
+    --font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--text);
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 50% 4%,rgba(73,63,252,.65),transparent 28rem),
+      radial-gradient(circle at 12% 18%,rgba(56,189,248,.18),transparent 18rem),
+      radial-gradient(circle at 90% 70%,rgba(247,201,72,.13),transparent 20rem),
+      linear-gradient(150deg,var(--bg),#05061a 52%,#080b2d);
+    padding:22px;
+  }
+  button{font-family:inherit}
+  .app{width:min(1180px,100%);margin:0 auto}
+  .screen{display:none;animation:fadeIn .24s ease both}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .hero{
+    min-height:calc(100vh - 44px);
+    display:grid;
+    place-items:center;
+  }
+  .hero-card{
+    width:min(920px,100%);
+    background:linear-gradient(180deg,rgba(17,24,58,.92),rgba(9,13,39,.92));
+    border:1px solid var(--border-soft);
+    border-radius:32px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:relative;
+  }
+  .hero-card::before{
+    content:"";
+    position:absolute;inset:-2px;
+    background:conic-gradient(from 180deg,transparent,rgba(247,201,72,.38),transparent,rgba(56,189,248,.32),transparent);
+    filter:blur(26px);
+    opacity:.5;
+    z-index:-1;
+  }
+  .hero-inner{padding:clamp(26px,5vw,58px);text-align:center}
+  .logo{
+    width:150px;height:150px;border-radius:50%;margin:0 auto 22px;
+    display:grid;place-items:center;text-align:center;
+    background:
+      radial-gradient(circle at center,#17204b 0 45%,#060a2b 46% 100%);
+    border:3px solid rgba(247,201,72,.75);
+    box-shadow:0 0 0 8px rgba(56,189,248,.08),0 0 45px rgba(247,201,72,.28),inset 0 0 24px rgba(56,189,248,.16);
+    line-height:1.04;
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:#fff7c8;
+    text-transform:uppercase;
+    font-size:1.05rem;
+  }
+  .logo span{display:block;color:var(--blue);font-size:.72rem;letter-spacing:.08em;margin-top:6px}
+  .eyebrow{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(247,201,72,.45);background:rgba(247,201,72,.1);color:#ffe08a;border-radius:999px;padding:.45rem .85rem;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+  h1{font-size:clamp(2.15rem,6vw,4.8rem);line-height:.95;letter-spacing:-.07em;margin-bottom:16px}
+  .lead{font-size:clamp(1rem,2vw,1.2rem);line-height:1.65;color:var(--muted);max-width:760px;margin:0 auto 24px}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px auto 28px;max-width:850px;text-align:left}
+  .rule{background:rgba(255,255,255,.055);border:1px solid var(--border-soft);border-radius:18px;padding:16px;min-height:104px}
+  .rule strong{display:block;color:var(--text);font-size:.92rem;margin-bottom:7px}
+  .rule p{color:var(--muted);font-size:.86rem;line-height:1.5}
+  .btn{
+    border:0;cursor:pointer;border-radius:999px;font-weight:850;letter-spacing:.01em;
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#11183a;padding:.92rem 1.4rem;box-shadow:0 12px 30px rgba(245,158,11,.26)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(245,158,11,.34)}
+  .btn-secondary{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border-soft);padding:.78rem 1rem}
+  .btn-secondary:hover:not(:disabled){border-color:rgba(247,201,72,.55);color:#ffe08a}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .status-card{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(17,24,58,.82);border:1px solid var(--border-soft);border-radius:20px;padding:12px 14px;box-shadow:0 18px 60px rgba(0,0,0,.22)}
+  .status-pill{display:flex;flex-direction:column;gap:1px;border-right:1px solid rgba(255,255,255,.12);padding-right:14px;min-width:96px}
+  .status-pill:last-child{border-right:0;padding-right:0}
+  .status-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:850}
+  .status-value{font-size:.96rem;color:var(--text);font-weight:850}.status-value.gold{color:#ffe08a}.status-value.green{color:#8ef7b5}
+  .lifelines{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .lifeline{
+    width:54px;height:54px;border-radius:50%;border:2px solid rgba(56,189,248,.55);
+    background:radial-gradient(circle at center,rgba(56,189,248,.16),rgba(17,24,58,.92));
+    color:var(--text);font-weight:900;cursor:pointer;box-shadow:inset 0 0 18px rgba(56,189,248,.09);
+  }
+  .lifeline:hover:not(:disabled){border-color:rgba(247,201,72,.8);color:#ffe08a;transform:translateY(-1px)}
+  .lifeline.used{opacity:.28;text-decoration:line-through;cursor:not-allowed}
+
+  .game-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+  .main-stage{min-width:0}
+  .host-panel,.ladder-panel,.help-panel{
+    background:linear-gradient(180deg,rgba(17,24,58,.92),rgba(8,12,38,.92));
+    border:1px solid var(--border-soft);border-radius:24px;box-shadow:0 18px 60px rgba(0,0,0,.25);
+  }
+  .host-panel{padding:18px;margin-bottom:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+  .host-avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(247,201,72,.12);border:1px solid rgba(247,201,72,.4);font-size:1.5rem}
+  .host-text{font-size:.95rem;line-height:1.55;color:var(--muted)}
+  .host-text strong{color:var(--text)}
+  .question-wrap{position:relative;margin-top:58px}
+  .question-prize{
+    position:absolute;left:50%;top:-44px;transform:translateX(-50%);z-index:2;
+    min-width:170px;text-align:center;background:linear-gradient(180deg,#fff0ad,#e79b05);color:#10173b;
+    padding:.62rem 1rem;border-radius:999px;font-weight:950;box-shadow:0 15px 35px rgba(245,158,11,.24),0 0 0 4px rgba(255,255,255,.06)
+  }
+  .question-box{
+    background:linear-gradient(180deg,var(--question),#03061d);
+    border:2px solid rgba(56,189,248,.5);
+    border-radius:28px;
+    padding:28px 30px;
+    min-height:150px;
+    display:grid;place-items:center;text-align:center;
+    box-shadow:inset 0 0 28px rgba(56,189,248,.12),0 28px 80px rgba(0,0,0,.32);
+    position:relative;overflow:hidden;
+  }
+  .question-box::before,.answer::before{content:"";position:absolute;left:-80px;right:-80px;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.6),transparent);z-index:0;opacity:.55}
+  .question-text{position:relative;z-index:1;font-size:clamp(1.05rem,2.3vw,1.55rem);line-height:1.55;font-weight:750;letter-spacing:-.015em}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .answer{
+    position:relative;overflow:hidden;min-height:72px;text-align:left;
+    background:linear-gradient(180deg,#101842,#070b2f);
+    border:2px solid rgba(56,189,248,.45);border-radius:999px;color:var(--text);
+    padding:13px 22px 13px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    box-shadow:inset 0 0 18px rgba(56,189,248,.06);
+  }
+  .answer:hover:not(:disabled){border-color:rgba(247,201,72,.72);background:linear-gradient(180deg,#172156,#090e35)}
+  .answer.selected{border-color:#ffd86c;background:linear-gradient(180deg,#4a330a,#16102d);color:#ffe8a3}
+  .answer.correct{border-color:rgba(34,197,94,.9);background:linear-gradient(180deg,rgba(34,197,94,.32),rgba(10,42,32,.92));color:#b9ffd3}
+  .answer.wrong{border-color:rgba(239,68,68,.95);background:linear-gradient(180deg,rgba(239,68,68,.33),rgba(55,12,25,.92));color:#ffc6c6}
+  .answer.hidden{visibility:hidden;pointer-events:none}
+  .answer:disabled{cursor:default}
+  .answer .letter{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;color:#ffe08a;font-weight:950;flex:0 0 30px}
+  .answer .txt{position:relative;z-index:1;font-size:.98rem;line-height:1.35;font-weight:680}
+  .controls{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;justify-content:center}
+  .control-btn{min-width:160px}
+  .feedback{display:none;margin-top:16px;background:rgba(17,24,58,.86);border:1px solid var(--border-soft);border-left:4px solid var(--blue);border-radius:18px;padding:16px;line-height:1.65;color:var(--muted)}
+  .feedback.show{display:block}.feedback strong{color:var(--text)}
+  .help-panel{display:none;margin-bottom:14px;padding:16px}.help-panel.show{display:block}
+  .help-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:#94dfff;font-weight:950;margin-bottom:8px}.help-body{color:var(--muted);line-height:1.6}.help-body em{color:var(--text)}
+  .audience-row{display:grid;grid-template-columns:24px 1fr 42px;gap:8px;align-items:center;margin:8px 0}.audience-letter{font-weight:950;color:#ffe08a}.audience-track{height:16px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.audience-fill{height:100%;width:0;background:linear-gradient(90deg,rgba(56,189,248,.65),rgba(247,201,72,.8));transition:width .45s ease}.audience-pct{text-align:right;color:var(--muted);font-size:.8rem;font-weight:800}
+  .ladder-panel{padding:14px;position:sticky;top:18px}
+  .ladder-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:950;margin:2px 4px 10px}.ladder{display:flex;flex-direction:column-reverse;gap:2px}
+  .ladder-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;color:var(--dim);font-size:.83rem;font-weight:780}
+  .ladder-row.current{background:rgba(247,201,72,.15);color:#ffe08a;box-shadow:inset 0 0 0 1px rgba(247,201,72,.45)}
+  .ladder-row.passed{color:#8ef7b5}.ladder-row.safe{color:#f7c948}.ladder-row.current.safe{color:#11183a;background:linear-gradient(180deg,#ffe08a,#f59e0b)}
+  .safe-icon{opacity:.85}.money{font-variant-numeric:tabular-nums}
+  .end-card{width:min(900px,100%);margin:0 auto;background:linear-gradient(180deg,rgba(17,24,58,.94),rgba(8,12,38,.96));border:1px solid var(--border-soft);border-radius:32px;box-shadow:var(--shadow);padding:clamp(24px,5vw,50px);text-align:center}.end-screen-wrap{min-height:calc(100vh - 44px);display:grid;place-items:center}.end-icon{width:84px;height:84px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:2.2rem;background:rgba(247,201,72,.14);border:1px solid rgba(247,201,72,.42)}.end-title{font-size:clamp(2rem,5vw,4rem);line-height:1;letter-spacing:-.06em;margin-bottom:12px}.end-message{color:var(--muted);line-height:1.65;font-size:1rem;max-width:760px;margin:0 auto 22px}.scenario{margin:22px auto;text-align:left;background:rgba(255,255,255,.055);border:1px solid var(--border-soft);border-left:5px solid var(--blue);border-radius:20px;padding:18px;max-width:780px}.scenario-tag{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:#94dfff;font-weight:950;margin-bottom:9px}.scenario p{line-height:1.65;color:var(--muted)}.scenario strong{color:var(--text)}
+  .keyboard{margin-top:14px;color:var(--dim);font-size:.78rem;line-height:1.5;text-align:center}
+
+  .sound-preview{margin-top:14px}
+  .sound-toggle{
+    border-radius:999px;border:1px solid rgba(247,201,72,.45);background:rgba(247,201,72,.09);
+    color:#ffe08a;padding:.72rem 1rem;font-weight:850;cursor:pointer;
+  }
+  .sound-toggle:hover{border-color:rgba(247,201,72,.85);background:rgba(247,201,72,.15)}
+
+  @media(max-width:900px){body{padding:14px}.game-grid{grid-template-columns:1fr}.ladder-panel{position:static}.ladder{display:grid;grid-template-columns:repeat(3,1fr);flex-direction:unset}.ladder-row{font-size:.78rem}.topbar{align-items:stretch;flex-direction:column}.lifelines{justify-content:flex-start}.rules{grid-template-columns:1fr}.question-wrap{margin-top:46px}.question-box{padding:24px 18px}.answers{grid-template-columns:1fr}.answer{border-radius:22px}.status-card{width:100%}}
+  @media(max-width:520px){.logo{width:128px;height:128px;font-size:.95rem}.status-pill{min-width:auto;flex:1}.question-prize{top:-38px}.answers{gap:9px}.control-btn{width:100%}.btn-secondary,.btn-primary{width:100%}.ladder{grid-template-columns:1fr 1fr}.host-panel{grid-template-columns:1fr;text-align:center}.host-avatar{margin:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="screenIntro" class="screen active hero" aria-labelledby="gameTitle">
+    <div class="hero-card">
+      <div class="hero-inner">
+        <div class="logo" aria-hidden="true">Who Wants<br>to Be<br><span>a Coach?</span></div>
+        <div class="eyebrow">🏆 Play for £1,000,000</div>
+        <h1 id="gameTitle">Who Wants to Be a Coach?</h1>
+        <p class="lead">A complete classroom-ready Millionaire-style quiz on coaching practice, athlete development, reflective decision-making, and person-centred support.</p>
+        <div class="rules" aria-label="Game rules">
+          <div class="rule"><strong>15 questions</strong><p>Move up the prize ladder from £100 to £1,000,000.</p></div>
+          <div class="rule"><strong>Safe havens</strong><p>Reach £1,000 and £32,000 and those amounts are guaranteed.</p></div>
+          <div class="rule"><strong>Three lifelines</strong><p>Use 50:50, phone a friend, and ask the audience once each.</p></div>
+        </div>
+        <button class="btn btn-primary" id="startBtn">Take the hot seat →</button>
+        <button class="btn btn-secondary sound-preview" id="soundPreviewBtn" type="button">▶ Test Millionaire sound</button>
+        <p class="keyboard">Keyboard shortcuts during play: A-D or 1-4 select answers · Enter locks in · N next · W walk away</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenGame" class="screen" aria-live="polite">
+    <div class="topbar">
+      <div class="status-card" aria-label="Game status">
+        <div class="status-pill"><span class="status-label">Question</span><span class="status-value" id="statusQuestion">1 of 15</span></div>
+        <div class="status-pill"><span class="status-label">Playing for</span><span class="status-value gold" id="statusPrize">£100</span></div>
+        <div class="status-pill"><span class="status-label">Guaranteed</span><span class="status-value green" id="statusSafe">£0</span></div>
+      </div>
+      <div class="lifelines" aria-label="Lifelines and sound controls">
+        <button class="sound-toggle" id="soundToggleBtn" type="button" aria-pressed="true" title="Turn sound on or off">🔊 Sound on</button>
+        <button class="lifeline" id="lifelineFifty" title="50:50: remove two wrong answers">50:50</button>
+        <button class="lifeline" id="lifelinePhone" title="Phone a friend">📞</button>
+        <button class="lifeline" id="lifelineAudience" title="Ask the audience">📊</button>
+      </div>
+    </div>
+
+    <div class="game-grid">
+      <main class="main-stage">
+        <div class="host-panel">
+          <div class="host-avatar" aria-hidden="true">🎙️</div>
+          <div class="host-text" id="hostText"><strong>Welcome to the hot seat.</strong> Read the question carefully, select an answer, then lock it in.</div>
+        </div>
+
+        <div class="help-panel" id="helpPanel">
+          <div class="help-title" id="helpTitle">Lifeline</div>
+          <div class="help-body" id="helpBody"></div>
+        </div>
+
+        <div class="question-wrap">
+          <div class="question-prize" id="questionPrize">£100</div>
+          <div class="question-box">
+            <div class="question-text" id="questionText"></div>
+          </div>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="controls">
+          <button class="btn btn-primary control-btn" id="lockBtn" disabled>Lock in final answer</button>
+          <button class="btn btn-secondary control-btn" id="walkBtn">Walk away</button>
+          <button class="btn btn-secondary control-btn" id="nextBtn" style="display:none">Next question →</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <p class="keyboard">You can use lifelines until you lock in a final answer.</p>
+      </main>
+
+      <aside class="ladder-panel" aria-label="Prize ladder">
+        <div class="ladder-title">Prize ladder</div>
+        <div class="ladder" id="ladder"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="screenEnd" class="screen end-screen-wrap">
+    <div class="end-card">
+      <div class="end-icon" id="endIcon">🏆</div>
+      <h2 class="end-title" id="endTitle">Game over</h2>
+      <p class="end-message" id="endMessage"></p>
+      <div class="scenario">
+        <div class="scenario-tag">Reflective scenario</div>
+        <p><strong>Jordan</strong> is a 19-year-old university footballer. Their technical scores have improved, but they have withdrawn from team social events since losing their starting position, exam grades are slipping, and they say: <em>“I don’t know who I am if I’m not playing.”</em></p>
+        <p>As Jordan’s coach, which domains appear most under-served? What would you prioritise in your next coaching conversation, and how would your answer show a genuinely person-centred approach?</p>
+      </div>
+      <button class="btn btn-primary" id="playAgainBtn">Play again ↩</button>
+    </div>
+  </section>
+</div>
+<audio id="millionaireSound" preload="auto" src="https://www.myinstants.com/media/sounds/millionare.mp3"></audio>
+<audio id="correctSound" preload="auto" src="https://www.myinstants.com/media/sounds/correct_VsVqwRb.mp3"></audio>
+<audio id="wrongSound" preload="auto" src="https://www.myinstants.com/media/sounds/wrong_JbK803k.mp3"></audio>
+
+<script>
+(() => {
+  "use strict";
+
+  const money = ["£100","£200","£300","£500","£1,000","£2,000","£4,000","£8,000","£16,000","£32,000","£64,000","£125,000","£250,000","£500,000","£1,000,000"];
+  const safeIndexes = [4, 9];
+  const labels = ["A", "B", "C", "D"];
+
+  const questionBanks = [
+    [
+      {
+        q: "What is the primary purpose of a coach during a training session?",
+        options: ["To support learning and development", "To guarantee victory", "To do the athlete’s thinking for them", "To avoid giving feedback"],
+        correct: "To support learning and development",
+        friend: "I’d go with {label} — {answer}. Coaching is mainly about helping people learn and develop.",
+        exp: "Coaching is centred on supporting learning, development, performance, and wellbeing rather than simply chasing immediate outcomes."
+      },
+      {
+        q: "Which behaviour best shows effective coaching communication?",
+        options: ["Listening actively before responding", "Talking continuously so athletes stay quiet", "Using sarcasm to build toughness", "Giving feedback only after mistakes"],
+        correct: "Listening actively before responding",
+        friend: "I’m confident it’s {label}. Active listening is a core coaching communication skill.",
+        exp: "Effective coaching communication includes listening, questioning, checking understanding, and adapting messages to the learner."
+      },
+      {
+        q: "Which of these is most clearly a coaching role?",
+        options: ["Creating a safe learning environment", "Selecting only naturally talented athletes", "Avoiding reflection", "Making all decisions without athlete input"],
+        correct: "Creating a safe learning environment",
+        friend: "I’d choose {label}. A coach should create the conditions where athletes can learn safely.",
+        exp: "A coach has a responsibility to create safe, supportive, and challenging environments that enable learning."
+      }
+    ],
+    [
+      {
+        q: "Which type of question is most likely to encourage athlete reflection?",
+        options: ["What did you notice during that drill?", "Why did you mess that up?", "Do you know I’m right?", "Can you just copy me exactly?"],
+        correct: "What did you notice during that drill?",
+        friend: "It’s {label}. That question gets the athlete thinking about their own experience.",
+        exp: "Open reflective questions help athletes notice, interpret, and learn from their own performance experiences."
+      },
+      {
+        q: "A coach says, ‘Tell me what you were trying to do there.’ What skill are they mainly using?",
+        options: ["Questioning", "Punishment", "Avoidance", "Selection"],
+        correct: "Questioning",
+        friend: "That’s {label}. The coach is using a question to understand the athlete’s intention.",
+        exp: "Questioning helps the coach understand the athlete’s perspective and can support deeper learning."
+      },
+      {
+        q: "Which feedback phrase is most specific and useful?",
+        options: ["Your first touch created space before the pass", "Do better", "That was bad", "You’re either good or you aren’t"],
+        correct: "Your first touch created space before the pass",
+        friend: "I’d go with {label}. It describes exactly what the athlete did and why it mattered.",
+        exp: "Useful feedback is specific, behaviour-focused, and linked to the learning aim."
+      }
+    ],
+    [
+      {
+        q: "Which goal is the best example of a process goal?",
+        options: ["Scan twice before receiving the ball", "Win the league", "Be the best player in the squad", "Get selected every week"],
+        correct: "Scan twice before receiving the ball",
+        friend: "It’s {label}. Scanning before receiving is a controllable action the athlete can focus on.",
+        exp: "Process goals focus on controllable behaviours or actions that support performance."
+      },
+      {
+        q: "A coach wants to build an athlete’s confidence after repeated mistakes. Which approach is most appropriate?",
+        options: ["Highlight controllable improvements and next actions", "Ignore the athlete until they improve", "Compare them publicly with the best performer", "Tell them confidence is not important"],
+        correct: "Highlight controllable improvements and next actions",
+        friend: "I’d choose {label}. Confidence usually grows from noticing progress and knowing what to do next.",
+        exp: "Confidence can be supported by emphasising controllable actions, progress, effort, and clear next steps."
+      },
+      {
+        q: "What does a SMART target usually include?",
+        options: ["Specific, measurable, achievable, relevant, time-bound criteria", "Simple motivation and random targets", "Strict methods against reflection", "Selection metrics alone"],
+        correct: "Specific, measurable, achievable, relevant, time-bound criteria",
+        friend: "That’s {label}. SMART goals need those clear criteria.",
+        exp: "SMART goals help make coaching targets clear, trackable, realistic, relevant, and time-framed."
+      }
+    ],
+    [
+      {
+        q: "During practice, an athlete reports dizziness and blurred vision. What should the coach do first?",
+        options: ["Stop activity and follow safety procedures", "Tell them to push through", "Make them finish the drill", "Ignore it unless they collapse"],
+        correct: "Stop activity and follow safety procedures",
+        friend: "Definitely {label}. Safety comes first, especially with symptoms like dizziness and blurred vision.",
+        exp: "Coaches have a duty of care. Potential injury or illness should be treated seriously and managed through appropriate safety procedures."
+      },
+      {
+        q: "Which action best demonstrates a coach’s duty of care?",
+        options: ["Checking the environment and adapting activity to risk", "Using the hardest drill regardless of ability", "Letting athletes decide all safety rules", "Avoiding warm-ups to save time"],
+        correct: "Checking the environment and adapting activity to risk",
+        friend: "I’m going with {label}. Managing risk is a clear duty-of-care responsibility.",
+        exp: "Duty of care involves anticipating, reducing, and responding to risks in the coaching environment."
+      },
+      {
+        q: "If a drill is too complex for the group’s current ability, what should the coach do?",
+        options: ["Modify the task while keeping the learning aim", "Blame the group for lacking talent", "Remove all challenge permanently", "Continue unchanged to prove a point"],
+        correct: "Modify the task while keeping the learning aim",
+        friend: "I’d pick {label}. A good coach adapts the task without losing the purpose.",
+        exp: "Coaches should scale task difficulty so athletes are challenged safely and meaningfully."
+      }
+    ],
+    [
+      {
+        q: "Which feedback approach best supports learning?",
+        options: ["A balance of clear information, questioning, and time to practise", "Constant correction after every movement", "Only praise, with no detail", "Only criticism, to build resilience"],
+        correct: "A balance of clear information, questioning, and time to practise",
+        friend: "I’d go {label}. Athletes need useful feedback, but also space to think and practise.",
+        exp: "Feedback supports learning when it provides useful information, encourages reflection, and allows time for athletes to apply it."
+      },
+      {
+        q: "A coach gives every athlete the same technical correction despite different needs. What is the main issue?",
+        options: ["The feedback is not individualised", "The feedback is too athlete-centred", "The coach is using too much observation", "The athletes are reflecting too much"],
+        correct: "The feedback is not individualised",
+        friend: "It’s {label}. The problem is that the feedback ignores individual needs.",
+        exp: "Effective feedback should be relevant to the athlete’s current ability, task demands, and learning needs."
+      },
+      {
+        q: "What is the safest interpretation of silence after feedback?",
+        options: ["The coach should check understanding", "The athlete definitely agrees", "The athlete is being disrespectful", "The feedback has definitely worked"],
+        correct: "The coach should check understanding",
+        friend: "I’d choose {label}. Silence doesn’t always mean understanding.",
+        exp: "Coaches should not assume silence equals agreement or understanding; checking interpretation helps close the feedback loop."
+      }
+    ],
+    [
+      {
+        q: "An athlete seems motivated only when praised by the coach. What should the coach consider?",
+        options: ["How to support more autonomous motivation", "How to remove all praise permanently", "How to make praise the only learning tool", "How to punish the athlete for needing support"],
+        correct: "How to support more autonomous motivation",
+        friend: "I’d go {label}. The coach should help the athlete connect motivation to their own goals and values.",
+        exp: "Coaches can support autonomous motivation by helping athletes feel competent, connected, and involved in meaningful goals."
+      },
+      {
+        q: "Which coaching climate is most likely to support long-term motivation?",
+        options: ["Mastery-focused, supportive, and appropriately challenging", "Fear-based and focused only on mistakes", "Secretive and unpredictable", "Based entirely on public comparison"],
+        correct: "Mastery-focused, supportive, and appropriately challenging",
+        friend: "That sounds like {label}. Long-term motivation is helped by mastery, support, and challenge.",
+        exp: "A mastery climate values learning, effort, improvement, and challenge, which can support sustained motivation."
+      },
+      {
+        q: "Which coaching behaviour is most autonomy-supportive?",
+        options: ["Offering meaningful choices within clear boundaries", "Letting athletes do anything they want", "Controlling every action without explanation", "Avoiding feedback completely"],
+        correct: "Offering meaningful choices within clear boundaries",
+        friend: "I’m confident it’s {label}. Autonomy support is about meaningful choice, not no structure at all.",
+        exp: "Autonomy-supportive coaching gives athletes voice and meaningful choice while maintaining purposeful structure."
+      }
+    ],
+    [
+      {
+        q: "A coach changes a drill mid-session after noticing athletes are confused. Which reflective process is this closest to?",
+        options: ["Reflection-in-action", "Reflection-on-action", "Avoidance", "Outcome fixation"],
+        correct: "Reflection-in-action",
+        friend: "It’s {label}. The key clue is that the coach adapts during the session.",
+        exp: "Reflection-in-action means thinking and adapting during practice, rather than only reviewing afterwards."
+      },
+      {
+        q: "Which reflective question is most useful after a coaching session?",
+        options: ["What happened, why might it have happened, and what will I do next?", "Who can I blame for that session?", "How can I avoid changing my plan?", "How can I prove I was right?"],
+        correct: "What happened, why might it have happened, and what will I do next?",
+        friend: "I’d choose {label}. It covers description, interpretation, and future action.",
+        exp: "Good reflection moves beyond description by considering meaning, causes, learning, and future action."
+      },
+      {
+        q: "A coach writes, ‘The session was fine.’ Why is this weak reflection?",
+        options: ["It lacks evidence, analysis, and next steps", "It is too detailed", "It focuses too much on athlete learning", "It shows too much critical thinking"],
+        correct: "It lacks evidence, analysis, and next steps",
+        friend: "That’s {label}. It’s a judgement, but it doesn’t explain what happened or what comes next.",
+        exp: "Reflective practice should identify evidence, interpret experiences, and inform future coaching decisions."
+      }
+    ],
+    [
+      {
+        q: "Which action best demonstrates inclusive coaching?",
+        options: ["Adapting activities so different athletes can participate meaningfully", "Using one method because it suits the coach", "Grouping athletes permanently by early ability", "Avoiding conversations about individual needs"],
+        correct: "Adapting activities so different athletes can participate meaningfully",
+        friend: "I’d go with {label}. Inclusion means adapting so people can participate and learn meaningfully.",
+        exp: "Inclusive coaching considers individual needs, removes unnecessary barriers, and supports meaningful participation."
+      },
+      {
+        q: "A new athlete avoids speaking because they are worried about being judged. What should the coach prioritise?",
+        options: ["Psychological safety and belonging", "More public criticism", "Ignoring them until they speak", "Immediate deselection"],
+        correct: "Psychological safety and belonging",
+        friend: "That’s {label}. The athlete needs to feel safe and included before they’ll contribute fully.",
+        exp: "Psychological safety and belonging allow athletes to ask questions, make mistakes, and participate without fear of humiliation."
+      },
+      {
+        q: "Which statement best reflects equality, diversity and inclusion in coaching?",
+        options: ["Fairness may require different forms of support for different athletes", "Treating everyone identically is always fair", "Inclusion is separate from performance", "Only elite performers need individual support"],
+        correct: "Fairness may require different forms of support for different athletes",
+        friend: "I’d choose {label}. Fairness is not always the same as treating everyone identically.",
+        exp: "Inclusive practice recognises that athletes may need different forms of support to access meaningful opportunities."
+      }
+    ],
+    [
+      {
+        q: "An athlete is training hard but becoming emotionally exhausted and detached from the sport. What should the coach consider?",
+        options: ["Possible burnout and wider wellbeing factors", "A simple lack of commitment", "Only physical fitness data", "More punishment-based training"],
+        correct: "Possible burnout and wider wellbeing factors",
+        friend: "I’d pick {label}. Emotional exhaustion and detachment are warning signs that need careful support.",
+        exp: "Burnout involves more than physical tiredness; coaches should consider emotional, motivational, social, and lifestyle factors."
+      },
+      {
+        q: "Which coaching response best shows emotional intelligence?",
+        options: ["Noticing emotion, listening, and responding proportionately", "Dismissing emotion as weakness", "Making every emotional issue public", "Avoiding athletes who are upset"],
+        correct: "Noticing emotion, listening, and responding proportionately",
+        friend: "That’s {label}. Emotional intelligence means recognising and responding to emotion constructively.",
+        exp: "Emotionally intelligent coaching involves awareness of emotions, empathy, self-regulation, and appropriate action."
+      },
+      {
+        q: "A coach feels frustrated but chooses not to shame an athlete in front of the group. What does this show?",
+        options: ["Emotional self-regulation", "Avoidance of standards", "Loss of authority", "Technical periodisation"],
+        correct: "Emotional self-regulation",
+        friend: "I’m confident it’s {label}. The coach is managing their own emotional response.",
+        exp: "Self-regulation helps coaches respond professionally rather than reacting in ways that damage trust or learning."
+      }
+    ],
+    [
+      {
+        q: "Which behaviour most strengthens the coach–athlete relationship?",
+        options: ["Trustworthy communication and consistent care", "Only speaking after mistakes", "Using fear to maintain control", "Changing standards without explanation"],
+        correct: "Trustworthy communication and consistent care",
+        friend: "It’s {label}. Trust and consistent care are central to a strong coaching relationship.",
+        exp: "Strong coach–athlete relationships are built through trust, communication, consistency, empathy, and mutual respect."
+      },
+      {
+        q: "An athlete says they do not feel valued unless they are selected. What should the coach avoid?",
+        options: ["Making selection the only signal of worth", "Checking in with the athlete", "Clarifying development goals", "Recognising effort and contribution"],
+        correct: "Making selection the only signal of worth",
+        friend: "I’d choose {label}. A coach should not let selection become the only message of value.",
+        exp: "Coaches should communicate value through development, belonging, and contribution, not only selection status."
+      },
+      {
+        q: "What is the most appropriate first response when an athlete discloses they are struggling?",
+        options: ["Listen, thank them for sharing, and follow appropriate support procedures", "Promise complete secrecy regardless of risk", "Tell them other athletes have it worse", "Immediately diagnose the problem"],
+        correct: "Listen, thank them for sharing, and follow appropriate support procedures",
+        friend: "Definitely {label}. Listen first, then follow the right support route.",
+        exp: "Coaches should respond with care, avoid overstepping competence, and follow appropriate safeguarding or support procedures where needed."
+      }
+    ],
+    [
+      {
+        q: "In a constraints-led approach, what does the coach primarily manipulate to shape learning?",
+        options: ["Task, environment, and performer constraints", "Only verbal instructions", "Only punishments and rewards", "The athlete’s personality"],
+        correct: "Task, environment, and performer constraints",
+        friend: "I’d go {label}. Constraints-led coaching changes the task, environment, or performer demands.",
+        exp: "A constraints-led approach designs practice by manipulating task, environmental, and performer constraints to invite useful movement solutions."
+      },
+      {
+        q: "Which practice design best supports decision-making in invasion games?",
+        options: ["Representative small-sided games with relevant cues", "Isolated running with no ball, opponent, or decision", "Only coach lectures", "Random punishment drills"],
+        correct: "Representative small-sided games with relevant cues",
+        friend: "It’s {label}. Decision-making improves when practice includes realistic information and choices.",
+        exp: "Representative practice includes key cues, decisions, and affordances from the performance environment."
+      },
+      {
+        q: "A coach repeatedly tells athletes exactly what movement to make, leaving no room to explore. What might this limit?",
+        options: ["Adaptability and problem-solving", "Coach control", "Session structure", "Safety checks"],
+        correct: "Adaptability and problem-solving",
+        friend: "I’d choose {label}. Too much prescription can stop athletes learning to solve problems themselves.",
+        exp: "Overly prescriptive coaching can restrict athlete exploration, adaptability, and ownership of learning."
+      }
+    ],
+    [
+      {
+        q: "A 15-year-old athlete tells you something that suggests they may be at risk of harm. What is the coach’s responsibility?",
+        options: ["Follow safeguarding procedures and report to the appropriate person", "Keep it secret because the athlete asked", "Investigate alone", "Post about it to warn others"],
+        correct: "Follow safeguarding procedures and report to the appropriate person",
+        friend: "It has to be {label}. Safeguarding procedures exist to protect the athlete.",
+        exp: "Safeguarding concerns must be handled through appropriate procedures; coaches should not promise secrecy or investigate alone."
+      },
+      {
+        q: "Which coaching action is ethically problematic?",
+        options: ["Pressuring an injured athlete to compete against medical guidance", "Adapting training after injury advice", "Signposting to appropriate support", "Explaining selection criteria"],
+        correct: "Pressuring an injured athlete to compete against medical guidance",
+        friend: "I’d go {label}. Pressuring someone to compete against medical guidance is unsafe and unethical.",
+        exp: "Coaches should protect athlete welfare and respect appropriate medical guidance rather than prioritising short-term performance."
+      },
+      {
+        q: "A coach is asked to provide mental health therapy to an athlete. What is the best response if this is outside their competence?",
+        options: ["Support the athlete and refer or signpost appropriately", "Pretend to be qualified", "Ignore the issue", "Tell the athlete mental health is not relevant to sport"],
+        correct: "Support the athlete and refer or signpost appropriately",
+        friend: "That’s {label}. The coach can care and support, but should not work beyond competence.",
+        exp: "Ethical coaching includes recognising professional boundaries and connecting athletes with appropriate support."
+      }
+    ],
+    [
+      {
+        q: "A late-maturing youth athlete is deselected because they are currently smaller than peers. What concern does this raise?",
+        options: ["Talent decisions may be biased by maturation", "Maturation has no effect on sport", "Selection should ignore long-term development", "Smaller athletes cannot become successful"],
+        correct: "Talent decisions may be biased by maturation",
+        friend: "I’d choose {label}. Physical maturation can distort how we judge talent in youth sport.",
+        exp: "Youth talent identification can be biased by maturation, relative age, and current physical advantage rather than long-term potential."
+      },
+      {
+        q: "Which approach best supports long-term athlete development?",
+        options: ["Balancing challenge, wellbeing, growth, and individual context", "Maximising early specialisation in every case", "Removing education to increase training time", "Judging potential only by current performance"],
+        correct: "Balancing challenge, wellbeing, growth, and individual context",
+        friend: "I’m leaning to {label}. Long-term development is about more than current performance.",
+        exp: "Long-term athlete development requires attention to growth, wellbeing, learning, context, and sustainable progression."
+      },
+      {
+        q: "An academy player is struggling to balance exams, travel, and training. What concept is most relevant?",
+        options: ["Dual career", "Overlearning", "Surface acting", "Blocked feedback"],
+        correct: "Dual career",
+        friend: "That’s {label}. Balancing sport with education is a dual-career issue.",
+        exp: "Dual career refers to managing sport alongside education, work, or other life roles."
+      }
+    ],
+    [
+      {
+        q: "A parent loudly challenges the coach’s selection decision in front of athletes. What is the most professional response?",
+        options: ["Set boundaries calmly and arrange an appropriate private conversation", "Argue publicly to show authority", "Change selection immediately", "Ignore all future contact from the parent"],
+        correct: "Set boundaries calmly and arrange an appropriate private conversation",
+        friend: "I’d go {label}. The coach needs to protect the environment and move the conversation into the right setting.",
+        exp: "Professional coaching involves calm boundary-setting, appropriate communication channels, and protection of the athlete environment."
+      },
+      {
+        q: "A head coach pressures an assistant to select a player for political reasons, not performance or development reasons. What should the assistant do first?",
+        options: ["Seek clarification, document concerns, and use appropriate organisational processes", "Agree silently and ignore the concern", "Leak the issue publicly", "Confront the player"],
+        correct: "Seek clarification, document concerns, and use appropriate organisational processes",
+        friend: "I’d choose {label}. They need to act professionally and use the right process.",
+        exp: "Micropolitical situations require professional judgement, documentation, clarification, and appropriate organisational routes."
+      },
+      {
+        q: "Why can coaching environments be described as micropolitical?",
+        options: ["People negotiate power, roles, interests, and influence", "Coaching is only about national politics", "Athletes never influence decisions", "Power is irrelevant in teams"],
+        correct: "People negotiate power, roles, interests, and influence",
+        friend: "It’s {label}. Micropolitics is about power and interests inside organisations or groups.",
+        exp: "Coaching environments involve relationships, roles, resources, status, and influence, making them inherently micropolitical."
+      }
+    ],
+    [
+      {
+        q: "Which statement best captures a person-centred coaching philosophy?",
+        options: ["The athlete is a whole person whose voice, context, and wellbeing matter", "The athlete is only a performance output", "The coach’s plan matters more than the athlete’s needs", "Wellbeing is irrelevant if results improve"],
+        correct: "The athlete is a whole person whose voice, context, and wellbeing matter",
+        friend: "I’m certain it’s {label}. Person-centred coaching keeps the whole athlete in view.",
+        exp: "Person-centred coaching recognises athletes as whole people with identities, relationships, needs, and aspirations beyond performance metrics."
+      },
+      {
+        q: "A coach wants sustainable performance. Which statement is most philosophically aligned with holistic coaching?",
+        options: ["Performance, learning, identity, relationships, and wellbeing are interconnected", "Physical performance should always override wellbeing", "Social and lifestyle factors are distractions", "Athlete voice should be minimised"],
+        correct: "Performance, learning, identity, relationships, and wellbeing are interconnected",
+        friend: "It has to be {label}. Holistic coaching is about interconnection across the athlete’s life and development.",
+        exp: "Holistic coaching assumes that performance is shaped by interconnected physical, psychological, social, lifestyle, and contextual factors."
+      },
+      {
+        q: "At the highest level, what should guide complex coaching decisions?",
+        options: ["A reflective balance of evidence, context, ethics, athlete voice, and professional judgement", "Habit and tradition only", "The loudest stakeholder’s opinion", "Short-term winning regardless of consequences"],
+        correct: "A reflective balance of evidence, context, ethics, athlete voice, and professional judgement",
+        friend: "I’d choose {label}. Complex coaching decisions need evidence, judgement, ethics, context, and the athlete’s voice.",
+        exp: "Expert coaching involves reflective professional judgement that integrates evidence, context, ethics, athlete voice, and long-term development."
+      }
+    ]
+  ];
+
+  const state = {
+    qIndex: 0,
+    selected: null,
+    locked: false,
+    hidden: new Set(),
+    safeReached: -1,
+    lifelines: { fifty: false, phone: false, audience: false },
+    currentPhase: "intro",
+    questions: [],
+    soundEnabled: true
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    intro: $("screenIntro"), game: $("screenGame"), end: $("screenEnd"),
+    start: $("startBtn"), playAgain: $("playAgainBtn"), soundPreview: $("soundPreviewBtn"), soundToggle: $("soundToggleBtn"), sound: $("millionaireSound"), correctSound: $("correctSound"), wrongSound: $("wrongSound"),
+    statusQuestion: $("statusQuestion"), statusPrize: $("statusPrize"), statusSafe: $("statusSafe"),
+    hostText: $("hostText"), helpPanel: $("helpPanel"), helpTitle: $("helpTitle"), helpBody: $("helpBody"),
+    questionPrize: $("questionPrize"), questionText: $("questionText"), answers: $("answers"),
+    lock: $("lockBtn"), walk: $("walkBtn"), next: $("nextBtn"), feedback: $("feedback"), ladder: $("ladder"),
+    lifelineFifty: $("lifelineFifty"), lifelinePhone: $("lifelinePhone"), lifelineAudience: $("lifelineAudience"),
+    endIcon: $("endIcon"), endTitle: $("endTitle"), endMessage: $("endMessage")
+  };
+
+  function showScreen(name) {
+    [els.intro, els.game, els.end].forEach(el => el.classList.remove("active"));
+    ({intro: els.intro, game: els.game, end: els.end}[name]).classList.add("active");
+    state.currentPhase = name;
+  }
+
+  function startGame() {
+    playMillionaireSound();
+    state.qIndex = 0;
+    state.selected = null;
+    state.locked = false;
+    state.hidden = new Set();
+    state.safeReached = -1;
+    state.lifelines = { fifty: false, phone: false, audience: false };
+    state.questions = buildGameQuestions();
+    showScreen("game");
+    renderQuestion();
+  }
+
+  function buildGameQuestions() {
+    return questionBanks.map((bank, levelIndex) => {
+      const picked = shuffle(bank)[0];
+      return normaliseQuestion(picked, levelIndex);
+    });
+  }
+
+  function normaliseQuestion(raw, levelIndex) {
+    const shuffledOptions = shuffle(raw.options);
+    const correctIndex = shuffledOptions.findIndex(option => option === raw.correct);
+    if (correctIndex < 0) throw new Error(`Question ${levelIndex + 1} has no matching correct answer.`);
+    return {
+      q: raw.q,
+      o: shuffledOptions,
+      a: correctIndex,
+      friendTemplate: raw.friend,
+      exp: raw.exp
+    };
+  }
+
+  function currentQuestion() {
+    return state.questions[state.qIndex];
+  }
+
+  function renderQuestion() {
+    const q = currentQuestion();
+    state.selected = null;
+    state.locked = false;
+    state.hidden = new Set();
+
+    els.statusQuestion.textContent = `${state.qIndex + 1} of ${questionBanks.length}`;
+    els.statusPrize.textContent = money[state.qIndex];
+    els.statusSafe.textContent = guaranteedAmount();
+    els.questionPrize.textContent = money[state.qIndex];
+    els.questionText.textContent = q.q;
+    els.hostText.innerHTML = `<strong>Question ${state.qIndex + 1}.</strong> You are playing for <strong>${money[state.qIndex]}</strong>. Select your answer when ready.`;
+    els.helpPanel.classList.remove("show");
+    els.helpBody.innerHTML = "";
+    els.feedback.className = "feedback";
+    els.feedback.innerHTML = "";
+    els.next.style.display = "none";
+    els.lock.style.display = "inline-flex";
+    els.walk.style.display = "inline-flex";
+    els.lock.disabled = true;
+    els.lock.textContent = "Lock in final answer";
+    els.walk.disabled = false;
+
+    renderAnswers();
+    renderLadder();
+    renderLifelines();
+  }
+
+  function renderAnswers(reveal = false, correct = null) {
+    const q = currentQuestion();
+    els.answers.innerHTML = "";
+    q.o.forEach((answer, i) => {
+      const btn = document.createElement("button");
+      btn.className = "answer";
+      btn.type = "button";
+      btn.dataset.index = String(i);
+      btn.setAttribute("aria-label", `${labels[i]}: ${answer}`);
+      if (state.hidden.has(i)) btn.classList.add("hidden");
+      if (state.selected === i && !reveal) btn.classList.add("selected");
+      if (reveal) {
+        if (i === q.a) btn.classList.add("correct");
+        if (i === state.selected && correct === false) btn.classList.add("wrong");
+        btn.disabled = true;
+      } else {
+        btn.disabled = state.locked || state.hidden.has(i);
+        btn.addEventListener("click", () => selectAnswer(i));
+      }
+      btn.innerHTML = `<span class="letter">${labels[i]}</span><span class="txt">${answer}</span>`;
+      els.answers.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(index) {
+    if (state.locked || state.hidden.has(index)) return;
+    state.selected = index;
+    els.lock.disabled = false;
+    els.lock.textContent = `Lock in ${labels[index]}`;
+    els.hostText.innerHTML = `<strong>${labels[index]} selected.</strong> Use a lifeline, change your mind, or lock in your final answer.`;
+    renderAnswers();
+  }
+
+  function lockAnswer() {
+    if (state.selected === null || state.locked) return;
+    playMillionaireSound();
+    state.locked = true;
+    renderLifelines();
+    els.lock.disabled = true;
+    els.walk.disabled = true;
+    els.lock.textContent = "Final answer locked...";
+    els.hostText.innerHTML = `<strong>Final answer locked.</strong> Let’s see if you are right...`;
+    window.setTimeout(revealAnswer, 650);
+  }
+
+  function revealAnswer() {
+    const q = currentQuestion();
+    const isCorrect = state.selected === q.a;
+    playResultSound(isCorrect);
+    renderAnswers(true, isCorrect);
+    els.feedback.classList.add("show");
+    els.feedback.innerHTML = isCorrect
+      ? `<strong>Correct.</strong> ${q.exp}`
+      : `<strong>Incorrect.</strong> The correct answer was <strong>${labels[q.a]}: ${q.o[q.a]}</strong>. ${q.exp}`;
+
+    if (isCorrect) {
+      if (safeIndexes.includes(state.qIndex)) state.safeReached = state.qIndex;
+      renderLadder();
+      els.statusSafe.textContent = guaranteedAmount();
+      if (state.qIndex === questionBanks.length - 1) {
+        window.setTimeout(() => endGame("win"), 1200);
+      } else {
+        els.next.style.display = "inline-flex";
+        els.lock.style.display = "none";
+        els.walk.style.display = "none";
+        const nextPrize = money[state.qIndex + 1];
+        els.hostText.innerHTML = `<strong>Correct.</strong> You have banked ${money[state.qIndex]}. Next question is worth <strong>${nextPrize}</strong>.`;
+      }
+    } else {
+      window.setTimeout(() => endGame("lose"), 1800);
+    }
+  }
+
+  function nextQuestion() {
+    if (state.qIndex < questionBanks.length - 1) {
+      state.qIndex += 1;
+      renderQuestion();
+    }
+  }
+
+  function walkAway() {
+    if (state.locked) return;
+    endGame("walk");
+  }
+
+  function endGame(type) {
+    let title, message, icon;
+    if (type === "win") {
+      title = "You’ve won £1,000,000!";
+      icon = "🏆";
+      message = "Outstanding. You answered all 15 questions correctly and showed a strong understanding of coaching practice, athlete development, reflective decision-making, and person-centred support.";
+    } else if (type === "lose") {
+      title = "Incorrect — game over";
+      icon = "✗";
+      message = `You leave with ${guaranteedAmount()} from your guaranteed safe haven. Review the explanation above, then use the reflective scenario below to consolidate the learning.`;
+    } else {
+      title = `You walked away with ${walkAwayAmount()}`;
+      icon = "→";
+      message = "A cautious decision. Use the reflective scenario below to apply the same ideas to a realistic coaching situation.";
+    }
+    els.endIcon.textContent = icon;
+    els.endTitle.textContent = title;
+    els.endMessage.textContent = message;
+    showScreen("end");
+  }
+
+  function guaranteedAmount() {
+    return state.safeReached >= 0 ? money[state.safeReached] : "£0";
+  }
+
+  function walkAwayAmount() {
+    return state.qIndex > 0 ? money[state.qIndex - 1] : "£0";
+  }
+
+  function renderLadder() {
+    els.ladder.innerHTML = "";
+    money.forEach((amount, i) => {
+      const row = document.createElement("div");
+      row.className = "ladder-row";
+      if (i === state.qIndex) row.classList.add("current");
+      if (i < state.qIndex) row.classList.add("passed");
+      if (safeIndexes.includes(i)) row.classList.add("safe");
+      row.innerHTML = `<span class="safe-icon">${safeIndexes.includes(i) ? "🛡" : ""}</span><span>Q${i + 1}</span><span class="money">${amount}</span>`;
+      els.ladder.appendChild(row);
+    });
+  }
+
+  function renderLifelines() {
+    const disabled = state.locked;
+    setLifelineButton(els.lifelineFifty, state.lifelines.fifty, disabled);
+    setLifelineButton(els.lifelinePhone, state.lifelines.phone, disabled);
+    setLifelineButton(els.lifelineAudience, state.lifelines.audience, disabled);
+  }
+
+  function setLifelineButton(btn, used, disabledPhase) {
+    btn.disabled = used || disabledPhase;
+    btn.classList.toggle("used", used);
+  }
+
+  function useFifty() {
+    if (state.lifelines.fifty || state.locked) return;
+    const q = currentQuestion();
+    state.lifelines.fifty = true;
+    const removable = labels.map((_, i) => i).filter(i => i !== q.a && i !== state.selected);
+    shuffle(removable).slice(0, 2).forEach(i => state.hidden.add(i));
+    els.hostText.innerHTML = `<strong>50:50 used.</strong> Two incorrect answers have been removed.`;
+    showHelp("50:50", "Two wrong answers have disappeared. You now have a better chance — but choose carefully.");
+    renderAnswers();
+    renderLifelines();
+  }
+
+  function usePhone() {
+    if (state.lifelines.phone || state.locked) return;
+    state.lifelines.phone = true;
+    const q = currentQuestion();
+    const answerLabel = labels[q.a];
+    const answerText = q.o[q.a];
+    const friendText = q.friendTemplate
+      .replaceAll("{label}", answerLabel)
+      .replaceAll("{answer}", answerText);
+    els.hostText.innerHTML = `<strong>Phone a friend used.</strong> Your friend has offered a suggestion.`;
+    showHelp("📞 Phone a friend", `<em>“${friendText}”</em>`);
+    renderLifelines();
+  }
+
+  function useAudience() {
+    if (state.lifelines.audience || state.locked) return;
+    state.lifelines.audience = true;
+    const q = currentQuestion();
+    const visibleOptions = labels.map((_, i) => i).filter(i => !state.hidden.has(i));
+    const percentages = makeAudiencePercentages(visibleOptions, q.a, state.qIndex);
+    const bars = visibleOptions.map(i => `
+      <div class="audience-row">
+        <div class="audience-letter">${labels[i]}</div>
+        <div class="audience-track"><div class="audience-fill" style="width:${percentages[i]}%"></div></div>
+        <div class="audience-pct">${percentages[i]}%</div>
+      </div>
+    `).join("");
+    els.hostText.innerHTML = `<strong>Ask the audience used.</strong> The audience have voted.`;
+    showHelp("📊 Ask the audience", bars);
+    renderLifelines();
+  }
+
+  function showHelp(title, body) {
+    els.helpTitle.textContent = title;
+    els.helpBody.innerHTML = body;
+    els.helpPanel.classList.add("show");
+  }
+
+  function makeAudiencePercentages(visible, correctIndex, qIndex) {
+    const percentages = {};
+    if (visible.length === 1) {
+      percentages[visible[0]] = 100;
+      return percentages;
+    }
+    const confidence = qIndex < 5 ? randomInt(68, 84) : qIndex < 10 ? randomInt(54, 72) : randomInt(42, 62);
+    const wrongs = visible.filter(i => i !== correctIndex);
+    percentages[correctIndex] = visible.includes(correctIndex) ? confidence : 0;
+    let remaining = 100 - percentages[correctIndex];
+    wrongs.forEach((i, idx) => {
+      if (idx === wrongs.length - 1) percentages[i] = remaining;
+      else {
+        const max = Math.max(1, remaining - (wrongs.length - idx - 1));
+        const value = randomInt(1, max);
+        percentages[i] = value;
+        remaining -= value;
+      }
+    });
+    return percentages;
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+
+
+  function stopAllSounds() {
+    [els.sound, els.correctSound, els.wrongSound].forEach(audio => {
+      if (!audio) return;
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch (error) {
+        // Keep the quiz usable even if a remote sound cannot be controlled.
+      }
+    });
+  }
+
+  function playAudio(audio, force = false) {
+    if (!audio || (!state.soundEnabled && !force)) return;
+    try {
+      stopAllSounds();
+      audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Some browsers block audio until the user interacts with the page.
+        });
+      }
+    } catch (error) {
+      // Keep the quiz usable even if the remote sound cannot be loaded.
+    }
+  }
+
+  function playMillionaireSound(force = false) {
+    playAudio(els.sound, force);
+  }
+
+  function playResultSound(isCorrect) {
+    playAudio(isCorrect ? els.correctSound : els.wrongSound);
+  }
+
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    els.soundToggle.textContent = state.soundEnabled ? "🔊 Sound on" : "🔇 Sound off";
+    els.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+
+    if (state.soundEnabled) {
+      // Turning sound back on should provide immediate feedback, not just re-enable future cues.
+      playMillionaireSound(true);
+    } else {
+      stopAllSounds();
+    }
+  }
+
+  function handleKeydown(e) {
+    if (state.currentPhase !== "game") return;
+    const key = e.key.toLowerCase();
+    const map = { a:0, b:1, c:2, d:3, "1":0, "2":1, "3":2, "4":3 };
+    if (Object.prototype.hasOwnProperty.call(map, key)) selectAnswer(map[key]);
+    if (key === "enter") lockAnswer();
+    if (key === "n" && els.next.style.display !== "none") nextQuestion();
+    if (key === "w") walkAway();
+  }
+
+  els.start.addEventListener("click", startGame);
+  els.playAgain.addEventListener("click", startGame);
+  els.soundPreview.addEventListener("click", () => playMillionaireSound(true));
+  els.soundToggle.addEventListener("click", toggleSound);
+  els.lock.addEventListener("click", lockAnswer);
+  els.walk.addEventListener("click", walkAway);
+  els.next.addEventListener("click", nextQuestion);
+  els.lifelineFifty.addEventListener("click", useFifty);
+  els.lifelinePhone.addEventListener("click", usePhone);
+  els.lifelineAudience.addEventListener("click", useAudience);
+  document.addEventListener("keydown", handleKeydown);
+})();
+</script>
+</body>
+</html>
